@@ -1,6 +1,51 @@
 import { motion, useAnimation } from 'framer-motion';
 import { useEffect, useState, useRef } from 'react';
 
+// Typing animation component
+const TypingText = ({ text, speed = 30, onComplete }: { text: string; speed?: number; onComplete?: () => void }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, speed);
+      return () => clearTimeout(timeout);
+    } else if (currentIndex === text.length && onComplete) {
+      onComplete();
+    }
+  }, [currentIndex, text, speed, onComplete]);
+
+  return <span>{displayedText}</span>;
+};
+
+// Sequential paragraph typing component
+const SequentialParagraphs = ({ paragraphs, speed = 12 }: { paragraphs: string[]; speed?: number }) => {
+  const [currentParagraph, setCurrentParagraph] = useState(0);
+
+  return (
+    <div className="space-y-4">
+      {paragraphs.map((paragraph, idx) => (
+        idx <= currentParagraph && (
+          <p key={idx}>
+            <TypingText 
+              text={paragraph} 
+              speed={speed}
+              onComplete={() => {
+                if (idx < paragraphs.length - 1) {
+                  setCurrentParagraph(idx + 1);
+                }
+              }}
+            />
+          </p>
+        )
+      ))}
+    </div>
+  );
+};
+
 interface TerminalLine {
   type: 'boot' | 'prompt' | 'output' | 'command';
   content: string;
@@ -42,94 +87,99 @@ interface ContentData {
 }
 
 const content: ContentData = {
-  introduction: "senior frontend engineer specializing in building exceptional digital experiences. passionate about crafting performant, accessible, and beautiful interfaces that users love.",
+  introduction: "I had my first real look at Computer Engineering through APS105 (Computer Fundamentals), where I learned C. Honestly, I hated the course. But somewhere along the way, I realized software development was what I wanted to do.\n\nAfter a couple of projects, I realized what really hooked me was AI development; specifically the challenge of making AI systems faster and more practical.\n\nRight now I'm working on two things I'm excited about: building an agentic relationship manager at Nodalli (a Toronto-based startup), and researching sparse attention mechanisms at UTMIST to optimize long-sequence processing.\n\nIn my spare time I love to play soccer and go on long distance runs. I'm planning to run my first half marathon this summer. Aside from physical activities I love to cook and also try out new restaurants with friends and family.\n\nCheck out the other sections to learn more about my projects and experiences.",
   introImages: [
     "/images/image2.jpg",
     "/images/image1.jpg",
     "/images/image3.jpg",
   ],
   experience: [
-    { role: "senior frontend engineer", company: "tech startup", period: "2023-present" },
-    { role: "fullstack developer", company: "digital agency", period: "2021-2023" },
-    { role: "frontend developer", company: "saas company", period: "2019-2021" },
+    { role: "Machine Learning Researcher & Developer", company: "UTMIST (Bigger Bird)", period: "Jan 2026 - Present" },
+    { role: "Software Developer", company: "Nodalli (UTESCA)", period: "Oct 2025 - Present" },
+    { role: "Project Manager", company: "Manufacturing Optimization Project", period: "2025" },
   ],
   projects: [
     {
-      name: "realtime-collab",
-      description: "collaborative workspace with live cursors and presence",
-      tech: ["next.js", "websockets", "tailwind"],
+      name: "anchor",
+      description: "Focus tracking Chrome extension that helps students understand their productivity patterns",
+      tech: ["TypeScript", "Chrome API", "Node.js", "Express", "PostgreSQL", "Next.js"],
       link: "#",
       details: {
-        overview: "built a real-time collaborative workspace where multiple users can work together seamlessly. features include live cursor tracking, presence indicators, and instant synchronization.",
+        overview: "Built a Chrome extension that tracks which websites you spend time on and identifies when you're focused versus distracted. Helps students see their productivity patterns and improve study habits.",
         highlights: [
-          "implemented websocket connections for real-time updates",
-          "designed custom cursor tracking system",
-          "optimized for low latency (<50ms)",
-          "supports 100+ concurrent users per room"
+          "Tracks tab activity and idle time in under 5ms with minimal memory usage",
+          "Built REST API with Node.js and PostgreSQL to store session data",
+          "Created Next.js dashboard with charts showing daily focus patterns across 100+ sessions",
+          "Integrated Claude AI to generate personalized productivity insights",
+          "Achieved 85% user satisfaction among 25+ beta testers"
         ],
-        github: "https://github.com",
-        demo: "https://demo.example.com"
+        github: "https://github.com/mohamadmsalman82",
+        demo: "#"
       }
     },
     {
-      name: "design-system",
-      description: "comprehensive component library with storybook",
-      tech: ["react", "typescript", "radix-ui"],
+      name: "nexflow-ai",
+      description: "No-code automation platform that lets you design and schedule workflows visually",
+      tech: ["Cloudflare Workers", "Durable Objects", "LLaMA", "TypeScript"],
       link: "#",
       details: {
-        overview: "created a production-ready design system with 50+ accessible components. includes full documentation, interactive examples, and theming support.",
+        overview: "Built a platform where users can create automated workflows without writing code. Runs on Cloudflare's edge network for fast, reliable execution. Uses AI to suggest workflow steps based on what you're trying to accomplish.",
         highlights: [
-          "built with accessibility (WCAG 2.1 AA) as priority",
-          "full typescript support with type safety",
-          "integrated storybook for component documentation",
-          "used by 3 product teams across organization"
+          "Runs workflows on edge infrastructure for global performance",
+          "Maintains reliable scheduled execution for 100+ automations",
+          "Integrated LLaMA AI model to generate step-by-step workflow suggestions",
+          "Reduced user configuration errors by 45% through AI assistance",
+          "Visual interface makes automation accessible to non-developers"
         ],
-        github: "https://github.com"
+        github: "https://github.com/mohamadmsalman82",
+        demo: "#"
       }
     },
     {
-      name: "analytics-dashboard",
-      description: "real-time data visualization platform",
-      tech: ["react", "d3.js", "framer-motion"],
+      name: "offside-simulator",
+      description: "High-speed GPU simulation analyzing FIFA offside rule changes",
+      tech: ["C++", "CUDA", "GPU Computing"],
       link: "#",
       details: {
-        overview: "designed and developed an analytics dashboard that processes and visualizes millions of data points in real-time with smooth animations and interactions.",
+        overview: "Built a simulation that uses GPU parallelization to test how different offside rule changes would affect soccer matches. Processes millions of player position calculations to analyze edge cases in VAR decisions.",
         highlights: [
-          "custom d3.js charts with smooth transitions",
-          "real-time data streaming and processing",
-          "responsive design for all screen sizes",
-          "performance optimized for large datasets"
+          "Achieved 100x speedup by moving calculations to GPU (668ms to 6.6ms)",
+          "Generated 5 million realistic match scenarios with 12.5% offside rate",
+          "Optimized memory access patterns for GPU efficiency",
+          "Maintained perfect accuracy between CPU and GPU calculations"
         ],
-        demo: "https://demo.example.com"
+        github: "https://github.com/mohamadmsalman82"
       }
     },
     {
-      name: "ecommerce-platform",
-      description: "headless commerce solution with stripe integration",
-      tech: ["astro", "shopify", "tailwind"],
+      name: "fpga-drawing-app",
+      description: "Hardware-based drawing application built entirely in Verilog on FPGA",
+      tech: ["Verilog", "FPGA", "VGA", "Hardware Design"],
       link: "#",
       details: {
-        overview: "built a modern headless ecommerce platform with seamless shopify integration. features server-side rendering for optimal performance and seo.",
+        overview: "Created a complete paint application that runs directly on FPGA hardware. Includes pen tools, color picker, eraser, and brush sizes - all implemented in hardware description language with real-time VGA display output.",
         highlights: [
-          "lightning-fast page loads with astro",
-          "integrated stripe for secure payments",
-          "custom shopify storefront api implementation",
-          "achieved 98+ lighthouse performance score"
+          "Rendered smooth drawing at 640x480 resolution in real-time",
+          "Implemented full toolset: pen, eraser, color picker, brush sizes, geometric shapes",
+          "Designed custom state machine for cursor tracking and input handling",
+          "Built hardware-enforced UI boundaries and collision detection"
         ],
-        github: "https://github.com",
-        demo: "https://demo.example.com"
+        github: "https://github.com/mohamadmsalman82",
+        demo: "#"
       }
     },
   ],
   stack: [
-    "javascript", "typescript", "react", "next.js", "astro",
-    "tailwind css", "framer motion", "node.js", "graphql", "postgresql"
+    "C/C++", "Python", "TypeScript", "JavaScript", "Java", "SQL", "Verilog",
+    "Node.js", "Express", "FastAPI", "Next.js", "React",
+    "PostgreSQL", "Redis", "Git", "Linux",
+    "CUDA", "GPU Computing", "Chrome Extensions", "Cloudflare Workers"
   ],
   connect: [
-    { platform: "github", link: "https://github.com" },
-    { platform: "linkedin", link: "https://linkedin.com" },
-    { platform: "twitter", link: "https://twitter.com" },
-    { platform: "email", link: "mailto:hello@example.com" },
+    { platform: "Email", link: "mailto:mohamad.salman@mail.utoronto.ca" },
+    { platform: "GitHub", link: "https://github.com/mohamadmsalman82" },
+    { platform: "LinkedIn", link: "https://www.linkedin.com/in/msalman06/" },
+    { platform: "Phone", link: "tel:+14376020684" },
   ]
 };
 
@@ -145,6 +195,12 @@ export default function Terminal() {
   const [bootComplete, setBootComplete] = useState(false);
   const [visibleLines, setVisibleLines] = useState<TerminalLine[]>([]);
   const [commandHistory, setCommandHistory] = useState<ExecutedCommand[]>([]);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [showCdCommand, setShowCdCommand] = useState(false);
+  const [showCatCommand, setShowCatCommand] = useState(false);
+  const [showLine1, setShowLine1] = useState(false);
+  const [showLine2, setShowLine2] = useState(false);
+  const [showLine3, setShowLine3] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const latestCommandRef = useRef<HTMLDivElement>(null);
 
@@ -155,7 +211,12 @@ export default function Terminal() {
       const timeoutId = setTimeout(() => {
         setVisibleLines(prev => [...prev, line]);
         if (index === bootSequence.length - 1) {
-          setTimeout(() => setBootComplete(true), 300);
+          setTimeout(() => {
+            setBootComplete(true);
+            setTimeout(() => setShowCdCommand(true), 200);
+            setTimeout(() => setShowCatCommand(true), 500);
+            setTimeout(() => setShowLine1(true), 800);
+          }, 300);
         }
       }, (line.delay || 0) * 1000);
       timeoutIds.push(timeoutId);
@@ -238,21 +299,66 @@ export default function Terminal() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2 }}
                 >
-                  {/* Prompt */}
-                  <div className="mb-6">
-                    <div className="text-terminal-text text-sm md:text-base flex items-center gap-2 mb-4">
-                      <span className="text-apple-blue">mohamad</span>
-                      <span className="text-terminal-gray">@portfolio</span>
-                      <span className="text-terminal-gray">~</span>
-                    </div>
-                    <div className="text-terminal-text text-xs md:text-sm mb-4">
-                      welcome. select a category or click below to explore:
-                    </div>
+                  {/* Welcome Introduction */}
+                  <div className="mb-6 space-y-4">
+                    {/* CD into intro directory */}
+                    {showCdCommand && (
+                      <div className="text-xs md:text-sm">
+                        <span className="text-apple-blue">mohamad</span>
+                        <span className="text-terminal-gray">@portfolio</span>
+                        <span className="text-terminal-gray"> ~ </span>
+                        <span className="text-terminal-gray">% </span>
+                        <span className="text-terminal-text">cd intro/</span>
+                      </div>
+                    )}
+
+                    {/* Cat welcome.txt */}
+                    {showCatCommand && (
+                      <div className="text-xs md:text-sm">
+                        <span className="text-apple-blue">mohamad</span>
+                        <span className="text-terminal-gray">@portfolio</span>
+                        <span className="text-terminal-gray"> ~/intro </span>
+                        <span className="text-terminal-gray">% </span>
+                        <span className="text-terminal-text">cat welcome.txt</span>
+                      </div>
+                    )}
+
+                    {/* Welcome text content */}
+                    {showLine1 && (
+                      <div className="text-terminal-text text-xs md:text-sm leading-relaxed space-y-3 pl-4">
+                        <p>
+                          <TypingText 
+                            text="Hey there, I'm Mohamad. Welcome to my portfolio." 
+                            speed={15} 
+                            onComplete={() => setShowLine2(true)}
+                          />
+                        </p>
+                        {showLine2 && (
+                          <p className="mt-2">
+                            <TypingText 
+                              text="I'm a Computer Engineering student at the University of Toronto, minoring in AI Engineering. When I'm not working or studying, I love watching and playing soccer, going out for runs, and exploring Toronto's coffee shops." 
+                              speed={15}
+                              onComplete={() => setShowLine3(true)}
+                            />
+                          </p>
+                        )}
+                        {showLine3 && (
+                          <p className="mt-2">
+                            <TypingText 
+                              text="Feel free to learn more about me using the commands below." 
+                              speed={15}
+                              onComplete={() => setShowWelcome(true)}
+                            />
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Command Buttons - Sticky */}
-                  <div className="sticky top-0 bg-terminal-bg/95 backdrop-blur-md pb-6 mb-8 z-10 -mx-8 md:-mx-12 lg:-mx-16 px-8 md:px-12 lg:px-16 pt-4 border-b border-white/5">
-                    <div className="flex flex-wrap gap-4">
+                  {showWelcome && (
+                    <div className="sticky top-0 bg-terminal-bg/95 backdrop-blur-md pb-6 mb-8 z-10 -mx-8 md:-mx-12 lg:-mx-16 px-8 md:px-12 lg:px-16 pt-4 border-b border-white/5">
+                      <div className="flex flex-wrap gap-4">
                   <button
                     onClick={() => executeCommand('whoami', './whoami.sh')}
                     className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded text-terminal-text text-xs md:text-sm transition-colors duration-200"
@@ -283,8 +389,9 @@ export default function Terminal() {
                   >
                     contact
                   </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                 {/* Command History */}
                 {commandHistory.map((cmd, cmdIndex) => (
@@ -312,9 +419,12 @@ export default function Terminal() {
                         <div className="space-y-6">
                           {/* Introduction Text */}
                           <div className="pl-4 border-l-2 border-apple-blue/30">
-                            <p className="text-terminal-text text-sm md:text-base leading-relaxed">
-                              {content.introduction}
-                            </p>
+                            <div className="text-terminal-text text-sm md:text-base leading-relaxed">
+                              <SequentialParagraphs 
+                                paragraphs={content.introduction.split('\n\n')} 
+                                speed={12} 
+                              />
+                            </div>
                           </div>
 
                           {/* Images Gallery */}
@@ -364,15 +474,23 @@ export default function Terminal() {
                       {cmd.section === 'experience' && (
                         <div className="pl-4 space-y-4">
                           {content.experience.map((exp, index) => (
-                            <div key={index} className="text-terminal-text">
+                            <motion.div 
+                              key={index} 
+                              className="text-terminal-text"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ delay: index * 0.1 }}
+                            >
                               <div className="flex items-baseline gap-2">
-                                <span className="text-apple-blue text-base md:text-lg">?</span>
-                                <span className="font-medium text-sm md:text-base">{exp.role}</span>
+                                <span className="text-apple-blue text-base md:text-lg">▸</span>
+                                <span className="font-medium text-sm md:text-base">
+                                  <TypingText text={exp.role} speed={10} />
+                                </span>
                               </div>
                               <div className="ml-4 text-terminal-gray text-xs md:text-sm">
-                                {exp.company} ? {exp.period}
+                                <TypingText text={`${exp.company} • ${exp.period}`} speed={10} />
                               </div>
-                            </div>
+                            </motion.div>
                           ))}
                         </div>
                       )}
@@ -419,17 +537,25 @@ export default function Terminal() {
                               <>
                                 <div className="text-terminal-text text-sm md:text-base leading-relaxed">
                                   <span className="text-apple-blue">## overview</span>
-                                  <p className="mt-2 text-xs md:text-sm">{project.details.overview}</p>
+                                  <p className="mt-2 text-xs md:text-sm">
+                                    <TypingText text={project.details.overview} speed={12} />
+                                  </p>
                                 </div>
 
                                 <div className="text-terminal-text">
                                   <span className="text-apple-blue text-sm md:text-base">## highlights</span>
                                   <ul className="mt-2 space-y-1.5">
                                     {project.details.highlights.map((highlight, idx) => (
-                                      <li key={idx} className="flex items-start gap-2 text-xs md:text-sm">
-                                        <span className="text-apple-blue mt-1">?</span>
-                                        <span>{highlight}</span>
-                                      </li>
+                                      <motion.li 
+                                        key={idx} 
+                                        className="flex items-start gap-2 text-xs md:text-sm"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{ delay: idx * 0.15 }}
+                                      >
+                                        <span className="text-apple-blue mt-1">•</span>
+                                        <span><TypingText text={highlight} speed={10} /></span>
+                                      </motion.li>
                                     ))}
                                   </ul>
                                 </div>
@@ -448,7 +574,7 @@ export default function Terminal() {
                                           >
                                             github
                                           </a>
-                                          <span className="text-terminal-gray ml-2">? {project.details.github}</span>
+                                          <span className="text-terminal-gray ml-2">→ {project.details.github}</span>
                                         </div>
                                       )}
                                       {project.details.demo && (
@@ -461,7 +587,7 @@ export default function Terminal() {
                                           >
                                             live demo
                                           </a>
-                                          <span className="text-terminal-gray ml-2">? {project.details.demo}</span>
+                                          <span className="text-terminal-gray ml-2">→ {project.details.demo}</span>
                                         </div>
                                       )}
                                     </div>
@@ -476,12 +602,15 @@ export default function Terminal() {
                       {cmd.section === 'stack' && (
                         <div className="flex flex-wrap gap-2">
                           {content.stack.map((tech, index) => (
-                            <span
+                            <motion.span
                               key={index}
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: index * 0.05 }}
                               className="px-3 py-1.5 bg-white/5 border border-white/10 text-terminal-text text-xs md:text-sm rounded"
                             >
                               {tech}
-                            </span>
+                            </motion.span>
                           ))}
                         </div>
                       )}
@@ -489,17 +618,23 @@ export default function Terminal() {
                       {cmd.section === 'contact' && (
                         <div className="space-y-2">
                           {content.connect.map((link, index) => (
-                            <div key={index} className="text-xs md:text-sm">
+                            <motion.div 
+                              key={index} 
+                              className="text-xs md:text-sm"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ delay: index * 0.1 }}
+                            >
                               <a
                                 href={link.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-apple-blue hover:underline"
                               >
-                                {link.platform}
+                                <TypingText text={link.platform} speed={10} />
                               </a>
-                              <span className="text-terminal-gray ml-2">? {link.link}</span>
-                            </div>
+                              <span className="text-terminal-gray ml-2">→ {link.link}</span>
+                            </motion.div>
                           ))}
                         </div>
                       )}
