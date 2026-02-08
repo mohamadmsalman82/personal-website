@@ -44,8 +44,9 @@ interface ContentData {
 const content: ContentData = {
   introduction: "senior frontend engineer specializing in building exceptional digital experiences. passionate about crafting performant, accessible, and beautiful interfaces that users love.",
   introImages: [
-    "/images/profile-1.jpg", // Replace with your actual image paths
-    "/images/profile-2.jpg",
+    "/images/image2.jpg",
+    "/images/image1.jpg",
+    "/images/image3.jpg",
   ],
   experience: [
     { role: "senior frontend engineer", company: "tech startup", period: "2023-present" },
@@ -210,7 +211,7 @@ export default function Terminal() {
             <div className="w-3.5 h-3.5 rounded-full bg-apple-red" />
             <div className="w-3.5 h-3.5 rounded-full bg-apple-yellow" />
             <div className="w-3.5 h-3.5 rounded-full bg-apple-green" />
-            <span className="ml-4 text-terminal-gray text-sm">terminal — mohamad salman</span>
+            <span className="ml-4 text-terminal-gray text-sm">terminal ? mohamad salman</span>
           </div>
 
           {/* Terminal Content */}
@@ -318,7 +319,7 @@ export default function Terminal() {
 
                           {/* Images Gallery */}
                           {content.introImages && content.introImages.length > 0 && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
                               {content.introImages.map((imagePath, index) => (
                                 <motion.div
                                   key={index}
@@ -338,14 +339,14 @@ export default function Terminal() {
                                   </div>
 
                                   {/* Image with effects */}
-                                  <div className="relative overflow-hidden bg-terminal-bg">
+                                  <div className="relative overflow-hidden bg-terminal-bg aspect-square">
                                     <img
                                       src={imagePath}
                                       alt={`Mohamad Salman ${index + 1}`}
-                                      className="w-full h-auto max-h-[360px] object-contain grayscale group-hover:grayscale-0 transition-all duration-500"
+                                      className={`w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 ${index === 0 ? 'object-[center_35%]' : ''} ${index === 1 ? 'object-[center_90%]' : ''}`}
                                       onError={(e) => {
                                         // Fallback if image doesn't exist
-                                        e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="400"%3E%3Crect fill="%231E1E1E" width="600" height="400"/%3E%3Ctext fill="%23A1A1A1" font-family="monospace" font-size="18" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle"%3Eimage placeholder%3C/text%3E%3C/svg%3E';
+                                        e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="600"%3E%3Crect fill="%231E1E1E" width="600" height="600"/%3E%3Ctext fill="%23A1A1A1" font-family="monospace" font-size="18" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle"%3Eimage placeholder%3C/text%3E%3C/svg%3E';
                                       }}
                                     />
                                     {/* Scanline overlay */}
@@ -365,11 +366,11 @@ export default function Terminal() {
                           {content.experience.map((exp, index) => (
                             <div key={index} className="text-terminal-text">
                               <div className="flex items-baseline gap-2">
-                                <span className="text-apple-blue text-base md:text-lg">▸</span>
+                                <span className="text-apple-blue text-base md:text-lg">?</span>
                                 <span className="font-medium text-sm md:text-base">{exp.role}</span>
                               </div>
                               <div className="ml-4 text-terminal-gray text-xs md:text-sm">
-                                {exp.company} • {exp.period}
+                                {exp.company} ? {exp.period}
                               </div>
                             </div>
                           ))}
@@ -386,7 +387,7 @@ export default function Terminal() {
                               className="p-4 md:p-5 bg-white/5 border border-white/10 rounded hover:border-apple-blue/50 transition-colors duration-200 cursor-pointer"
                             >
                               <div className="flex items-center gap-2 mb-2">
-                                <span className="text-apple-blue text-lg md:text-xl">📁</span>
+                                <span className="text-apple-blue text-lg md:text-xl">??</span>
                                 <span className="text-terminal-text text-sm md:text-base font-medium">
                                   {project.name}
                                 </span>
@@ -426,7 +427,7 @@ export default function Terminal() {
                                   <ul className="mt-2 space-y-1.5">
                                     {project.details.highlights.map((highlight, idx) => (
                                       <li key={idx} className="flex items-start gap-2 text-xs md:text-sm">
-                                        <span className="text-apple-blue mt-1">•</span>
+                                        <span className="text-apple-blue mt-1">?</span>
                                         <span>{highlight}</span>
                                       </li>
                                     ))}
@@ -447,7 +448,7 @@ export default function Terminal() {
                                           >
                                             github
                                           </a>
-                                          <span className="text-terminal-gray ml-2">→ {project.details.github}</span>
+                                          <span className="text-terminal-gray ml-2">? {project.details.github}</span>
                                         </div>
                                       )}
                                       {project.details.demo && (
@@ -460,7 +461,7 @@ export default function Terminal() {
                                           >
                                             live demo
                                           </a>
-                                          <span className="text-terminal-gray ml-2">→ {project.details.demo}</span>
+                                          <span className="text-terminal-gray ml-2">? {project.details.demo}</span>
                                         </div>
                                       )}
                                     </div>
@@ -497,7 +498,7 @@ export default function Terminal() {
                               >
                                 {link.platform}
                               </a>
-                              <span className="text-terminal-gray ml-2">→ {link.link}</span>
+                              <span className="text-terminal-gray ml-2">? {link.link}</span>
                             </div>
                           ))}
                         </div>
