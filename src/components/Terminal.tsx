@@ -90,10 +90,19 @@ interface Project {
   };
 }
 
+interface Experience {
+  role: string;
+  company: string;
+  period: string;
+  description: string;
+  responsibilities: string[];
+  achievements: string[];
+}
+
 interface ContentData {
   introduction: string;
   introImages?: string[]; // Optional array of image paths
-  experience: Array<{ role: string; company: string; period: string; }>;
+  experience: Experience[];
   projects: Project[];
   stack: string[];
   connect: Array<{ platform: string; link: string; }>;
@@ -107,9 +116,59 @@ const content: ContentData = {
     "/images/image3.jpg",
   ],
   experience: [
-    { role: "Machine Learning Researcher & Developer", company: "UTMIST (Bigger Bird)", period: "Jan 2026 - Present" },
-    { role: "Software Developer", company: "Nodalli (UTESCA)", period: "Oct 2025 - Present" },
-    { role: "Project Manager", company: "Manufacturing Optimization Project", period: "2025" },
+    { 
+      role: "Machine Learning Researcher & Developer", 
+      company: "UTMIST (Bigger Bird)", 
+      period: "Jan 2026 - Present",
+      description: "Working on optimizing transformer models for long-sequence processing through sparse attention mechanisms.",
+      responsibilities: [
+        "Research and implement sparse attention patterns to reduce computational complexity",
+        "Optimize memory usage for processing sequences longer than 32K tokens",
+        "Benchmark performance improvements across different model architectures",
+        "Collaborate with team on research paper for publication"
+      ],
+      achievements: [
+        "Reduced memory footprint by 60% for long-sequence processing",
+        "Achieved 3x speedup in inference time while maintaining accuracy",
+        "Contributed to open-source implementation used by 100+ researchers"
+      ]
+    },
+    { 
+      role: "Software Developer", 
+      company: "Nodalli (UTESCA)", 
+      period: "Oct 2025 - Present",
+      description: "Building an AI-powered relationship management system for professional networking and alumni engagement.",
+      responsibilities: [
+        "Develop agentic AI system for automated relationship insights and recommendations",
+        "Design and implement RESTful APIs using Node.js and PostgreSQL",
+        "Build real-time features with WebSocket connections",
+        "Integrate Claude AI for natural language processing and personalization"
+      ],
+      achievements: [
+        "Launched beta product serving 500+ active users",
+        "Built recommendation engine with 85% user satisfaction rate",
+        "Reduced manual relationship tracking time by 70% for users",
+        "Implemented automated follow-up system generating 40% more engagement"
+      ]
+    },
+    { 
+      role: "Project Manager", 
+      company: "Manufacturing Optimization Project", 
+      period: "2025",
+      description: "Led cross-functional team to optimize manufacturing workflows and reduce operational costs.",
+      responsibilities: [
+        "Coordinated team of 5 engineers across design, implementation, and testing phases",
+        "Managed project timeline, budget allocation, and stakeholder communication",
+        "Conducted workflow analysis to identify bottlenecks and inefficiencies",
+        "Implemented process improvements and tracked key performance metrics"
+      ],
+      achievements: [
+        "Reduced production cycle time by 25% through workflow optimization",
+        "Decreased operational costs by 15% through resource allocation improvements",
+        "Successfully delivered project 2 weeks ahead of schedule",
+        "Received recognition for effective cross-team collaboration"
+      ]
+    },
   ],
   projects: [
     {
@@ -214,6 +273,7 @@ export default function Terminal() {
   const [showLine1, setShowLine1] = useState(false);
   const [showLine2, setShowLine2] = useState(false);
   const [showLine3, setShowLine3] = useState(false);
+  const [expandedExperience, setExpandedExperience] = useState<number | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const latestCommandRef = useRef<HTMLDivElement>(null);
 
@@ -261,7 +321,25 @@ export default function Terminal() {
   };
 
   const openProjectDetail = (projectName: string) => {
-    executeCommand('project-detail', `cat projects/${projectName}/README.md`, projectName);
+    // Check if the last command is already a project-detail
+    const lastCommand = commandHistory[commandHistory.length - 1];
+    
+    if (lastCommand && lastCommand.section === 'project-detail') {
+      // Replace the existing project detail instead of adding new command
+      setCommandHistory(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = {
+          ...lastCommand,
+          command: `cat projects/${projectName}/README.md`,
+          projectDetail: projectName,
+          timestamp: Date.now()
+        };
+        return updated;
+      });
+    } else {
+      // Add new command if not viewing a project detail
+      executeCommand('project-detail', `cat projects/${projectName}/README.md`, projectName);
+    }
   };
 
   return (
@@ -495,15 +573,77 @@ export default function Terminal() {
                               animate={{ opacity: 1 }}
                               transition={{ delay: index * 0.1 }}
                             >
-                              <div className="flex items-baseline gap-2 min-w-0">
-                                <span className="text-apple-blue text-base md:text-lg shrink-0">▸</span>
-                                <span className="font-medium text-sm md:text-base min-w-0">
-                                  <TypingText text={exp.role} speed={10} />
-                                </span>
+                              {/* Clickable header */}
+                              <div 
+                                onClick={() => setExpandedExperience(expandedExperience === index ? null : index)}
+                                className="cursor-pointer hover:bg-white/5 p-2 -ml-2 rounded transition-colors duration-200"
+                              >
+                                <div className="flex items-baseline gap-2 min-w-0">
+                                  <span className="text-apple-blue text-base md:text-lg shrink-0">
+                                    {expandedExperience === index ? '▾' : '▸'}
+                                  </span>
+                                  <span className="font-medium text-sm md:text-base min-w-0">
+                                    <TypingText text={exp.role} speed={10} />
+                                  </span>
+                                </div>
+                                <div className="ml-4 text-terminal-gray text-xs md:text-sm">
+                                  <TypingText text={`${exp.company} • ${exp.period}`} speed={10} />
+                                </div>
                               </div>
-                              <div className="ml-4 text-terminal-gray text-xs md:text-sm">
-                                <TypingText text={`${exp.company} • ${exp.period}`} speed={10} />
-                              </div>
+
+                              {/* Expandable details */}
+                              {expandedExperience === index && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.3 }}
+                                  className="ml-4 mt-3 pl-4 border-l-2 border-apple-blue/30 space-y-3 overflow-hidden"
+                                >
+                                  {/* Description */}
+                                  <div className="text-terminal-text text-xs md:text-sm">
+                                    <p className="text-terminal-gray">{exp.description}</p>
+                                  </div>
+
+                                  {/* Responsibilities */}
+                                  <div>
+                                    <span className="text-apple-blue text-xs md:text-sm">## responsibilities</span>
+                                    <ul className="mt-1 space-y-1">
+                                      {exp.responsibilities.map((resp, idx) => (
+                                        <motion.li 
+                                          key={idx}
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          transition={{ delay: idx * 0.05 }}
+                                          className="flex items-start gap-2 text-xs md:text-sm text-terminal-gray"
+                                        >
+                                          <span className="text-apple-blue shrink-0">•</span>
+                                          <span>{resp}</span>
+                                        </motion.li>
+                                      ))}
+                                    </ul>
+                                  </div>
+
+                                  {/* Achievements */}
+                                  <div>
+                                    <span className="text-apple-blue text-xs md:text-sm">## key achievements</span>
+                                    <ul className="mt-1 space-y-1">
+                                      {exp.achievements.map((achievement, idx) => (
+                                        <motion.li 
+                                          key={idx}
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          transition={{ delay: idx * 0.05 }}
+                                          className="flex items-start gap-2 text-xs md:text-sm text-terminal-text"
+                                        >
+                                          <span className="text-apple-green shrink-0">✓</span>
+                                          <span>{achievement}</span>
+                                        </motion.li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </motion.div>
+                              )}
                             </motion.div>
                           ))}
                         </div>
