@@ -5,7 +5,20 @@ import { useEffect, useState, useRef } from 'react';
 const TypingText = ({ text, speed = 30, onComplete }: { text: string; speed?: number; onComplete?: () => void }) => {
   const [displayedText, setDisplayedText] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const onCompleteRef = useRef(onComplete);
 
+  // Update ref when onComplete changes (doesn't restart animation)
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // Reset state when text prop changes
+  useEffect(() => {
+    setDisplayedText('');
+    setCurrentIndex(0);
+  }, [text]);
+
+  // Main typing effect
   useEffect(() => {
     if (currentIndex < text.length) {
       const timeout = setTimeout(() => {
@@ -13,12 +26,12 @@ const TypingText = ({ text, speed = 30, onComplete }: { text: string; speed?: nu
         setCurrentIndex(prev => prev + 1);
       }, speed);
       return () => clearTimeout(timeout);
-    } else if (currentIndex === text.length && onComplete) {
-      onComplete();
+    } else if (currentIndex === text.length && currentIndex > 0 && onCompleteRef.current) {
+      onCompleteRef.current();
     }
-  }, [currentIndex, text, speed, onComplete]);
+  }, [currentIndex, text.length, speed]);
 
-  return <span>{displayedText}</span>;
+  return <span className="break-words" style={{ overflowWrap: 'anywhere' }}>{displayedText}</span>;
 };
 
 // Sequential paragraph typing component
@@ -26,10 +39,10 @@ const SequentialParagraphs = ({ paragraphs, speed = 12 }: { paragraphs: string[]
   const [currentParagraph, setCurrentParagraph] = useState(0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 w-full">
       {paragraphs.map((paragraph, idx) => (
         idx <= currentParagraph && (
-          <p key={idx}>
+          <p key={idx} className="min-w-0 w-full" style={{ overflowWrap: 'anywhere' }}>
             <TypingText 
               text={paragraph} 
               speed={speed}
@@ -54,13 +67,13 @@ interface TerminalLine {
 
 const bootSequence: TerminalLine[] = [
   { type: 'boot', content: 'booting portfolio.os v2.0.26...', delay: 0 },
-  { type: 'boot', content: 'loading mohamad salman credentials...', delay: 0.3 },
+  { type: 'boot', content: 'loading Mohamad Salman credentials...', delay: 0.3 },
   { type: 'boot', content: 'mounting creative drive... [ok]', delay: 0.6 },
   { type: 'boot', content: 'initializing frontend frameworks... [ok]', delay: 0.9 },
   { type: 'boot', content: 'establishing coffee protocol... [ok]', delay: 1.2 },
   { type: 'boot', content: 'syncing github repositories... [ok]', delay: 1.5 },
   { type: 'boot', content: 'loading accomplishments database...', delay: 1.8 },
-  { type: 'boot', content: 'system ready. welcome back, mohamad.', delay: 2.1 },
+  { type: 'boot', content: 'system ready. Welcome back, Mohamad.', delay: 2.1 },
   { type: 'boot', content: '', delay: 2.4 },
 ];
 
@@ -205,7 +218,7 @@ export default function Terminal() {
   const latestCommandRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let timeoutIds: NodeJS.Timeout[] = [];
+    let timeoutIds: ReturnType<typeof setTimeout>[] = [];
     
     bootSequence.forEach((line, index) => {
       const timeoutId = setTimeout(() => {
@@ -265,7 +278,7 @@ export default function Terminal() {
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="relative bg-terminal-bg/80 backdrop-blur-3xl rounded-lg border border-white/10 shadow-2xl overflow-hidden h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)]"
+          className="relative w-full bg-terminal-bg/80 backdrop-blur-3xl rounded-lg border border-white/10 shadow-2xl overflow-hidden h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)]"
         >
           {/* Window Controls */}
           <div className="flex items-center gap-2 px-6 py-4 bg-white/5 border-b border-white/10">
@@ -276,8 +289,8 @@ export default function Terminal() {
           </div>
 
           {/* Terminal Content */}
-          <div ref={scrollContainerRef} className="h-[calc(100%-60px)] overflow-y-auto custom-scrollbar text-sm md:text-base">
-            <div className="p-8 md:p-12 lg:p-16">
+          <div ref={scrollContainerRef} className="h-[calc(100%-60px)] w-full overflow-y-auto overflow-x-auto custom-scrollbar text-sm md:text-base scroll-pt-24">
+            <div className="p-8 md:p-12 lg:p-16 min-w-0 w-full max-w-full break-words" style={{ overflowWrap: 'anywhere' }}>
               {/* Boot Sequence */}
               <div className="space-y-2 mb-6">
                 {visibleLines.map((line, index) => (
@@ -300,7 +313,7 @@ export default function Terminal() {
                   transition={{ delay: 0.2 }}
                 >
                   {/* Welcome Introduction */}
-                  <div className="mb-6 space-y-4">
+                  <div className="mb-6 space-y-4 pb-8">
                     {/* CD into intro directory */}
                     {showCdCommand && (
                       <div className="text-xs md:text-sm">
@@ -325,7 +338,7 @@ export default function Terminal() {
 
                     {/* Welcome text content */}
                     {showLine1 && (
-                      <div className="text-terminal-text text-xs md:text-sm leading-relaxed space-y-3 pl-4">
+                      <div className="text-terminal-text text-xs md:text-sm leading-relaxed space-y-3 pl-4 break-words overflow-visible min-w-0 w-full" style={{ overflowWrap: 'anywhere' }}>
                         <p>
                           <TypingText 
                             text="Hey there, I'm Mohamad. Welcome to my portfolio." 
@@ -397,7 +410,7 @@ export default function Terminal() {
                 {commandHistory.map((cmd, cmdIndex) => (
                   <div 
                     key={cmd.id} 
-                    className="space-y-8 mb-12"
+                    className="space-y-8 mb-12 min-w-0 w-full"
                     ref={cmdIndex === commandHistory.length - 1 ? latestCommandRef : null}
                   >
                     {/* Command prompt */}
@@ -414,12 +427,13 @@ export default function Terminal() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3 }}
+                      className="min-w-0 w-full overflow-visible"
                     >
                       {cmd.section === 'whoami' && (
-                        <div className="space-y-6">
+                        <div className="space-y-6 min-w-0">
                           {/* Introduction Text */}
-                          <div className="pl-4 border-l-2 border-apple-blue/30">
-                            <div className="text-terminal-text text-sm md:text-base leading-relaxed">
+                          <div className="pl-4 border-l-2 border-apple-blue/30 min-w-0 w-full overflow-visible" style={{ overflowWrap: 'anywhere' }}>
+                            <div className="text-terminal-text text-sm md:text-base leading-relaxed break-words min-w-0 w-full overflow-visible">
                               <SequentialParagraphs 
                                 paragraphs={content.introduction.split('\n\n')} 
                                 speed={12} 
@@ -429,7 +443,7 @@ export default function Terminal() {
 
                           {/* Images Gallery */}
                           {content.introImages && content.introImages.length > 0 && (
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6 min-w-0 w-full">
                               {content.introImages.map((imagePath, index) => (
                                 <motion.div
                                   key={index}
@@ -472,7 +486,7 @@ export default function Terminal() {
                       )}
 
                       {cmd.section === 'experience' && (
-                        <div className="pl-4 space-y-4">
+                        <div className="pl-4 space-y-4 min-w-0">
                           {content.experience.map((exp, index) => (
                             <motion.div 
                               key={index} 
@@ -481,9 +495,9 @@ export default function Terminal() {
                               animate={{ opacity: 1 }}
                               transition={{ delay: index * 0.1 }}
                             >
-                              <div className="flex items-baseline gap-2">
-                                <span className="text-apple-blue text-base md:text-lg">▸</span>
-                                <span className="font-medium text-sm md:text-base">
+                              <div className="flex items-baseline gap-2 min-w-0">
+                                <span className="text-apple-blue text-base md:text-lg shrink-0">▸</span>
+                                <span className="font-medium text-sm md:text-base min-w-0">
                                   <TypingText text={exp.role} speed={10} />
                                 </span>
                               </div>
@@ -496,13 +510,13 @@ export default function Terminal() {
                       )}
 
                       {cmd.section === 'projects' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 min-w-0">
                           {content.projects.map((project, index) => (
                             <motion.div
                               key={index}
                               whileHover={{ scale: 1.02 }}
                               onClick={() => openProjectDetail(project.name)}
-                              className="p-4 md:p-5 bg-white/5 border border-white/10 rounded hover:border-apple-blue/50 transition-colors duration-200 cursor-pointer"
+                              className="p-4 md:p-5 bg-white/5 border border-white/10 rounded hover:border-apple-blue/50 transition-colors duration-200 cursor-pointer min-w-0"
                             >
                               <div className="flex items-center gap-2 mb-2">
                                 <span className="text-apple-blue text-lg md:text-xl">??</span>
@@ -529,15 +543,15 @@ export default function Terminal() {
                       )}
 
                       {cmd.section === 'project-detail' && cmd.projectDetail && (
-                        <div className="pl-4 border-l-2 border-apple-blue/30 space-y-4">
+                        <div className="pl-4 border-l-2 border-apple-blue/30 space-y-4 min-w-0">
                           {(() => {
                             const project = content.projects.find(p => p.name === cmd.projectDetail);
                             if (!project?.details) return null;
                             return (
                               <>
-                                <div className="text-terminal-text text-sm md:text-base leading-relaxed">
+                                <div className="text-terminal-text text-sm md:text-base leading-relaxed min-w-0 w-full" style={{ overflowWrap: 'anywhere' }}>
                                   <span className="text-apple-blue">## overview</span>
-                                  <p className="mt-2 text-xs md:text-sm">
+                                  <p className="mt-2 text-xs md:text-sm min-w-0 w-full" style={{ overflowWrap: 'anywhere' }}>
                                     <TypingText text={project.details.overview} speed={12} />
                                   </p>
                                 </div>
@@ -548,13 +562,13 @@ export default function Terminal() {
                                     {project.details.highlights.map((highlight, idx) => (
                                       <motion.li 
                                         key={idx} 
-                                        className="flex items-start gap-2 text-xs md:text-sm"
+                                        className="flex items-start gap-2 text-xs md:text-sm min-w-0 w-full"
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         transition={{ delay: idx * 0.15 }}
                                       >
-                                        <span className="text-apple-blue mt-1">•</span>
-                                        <span><TypingText text={highlight} speed={10} /></span>
+                                        <span className="text-apple-blue mt-1 shrink-0">•</span>
+                                        <span className="min-w-0 w-full" style={{ overflowWrap: 'anywhere' }}><TypingText text={highlight} speed={10} /></span>
                                       </motion.li>
                                     ))}
                                   </ul>
@@ -616,7 +630,7 @@ export default function Terminal() {
                       )}
 
                       {cmd.section === 'contact' && (
-                        <div className="space-y-2">
+                        <div className="space-y-2 min-w-0">
                           {content.connect.map((link, index) => (
                             <motion.div 
                               key={index} 
